@@ -478,8 +478,20 @@ const $=id=>document.getElementById(id);
 try{
  const T=await import("three");
  const {RoomEnvironment}=await import("three/addons/environments/RoomEnvironment.js");
- const {createAircraft,AIRCRAFT_INFO}=await import("./src/aircraft.js");
- const {buildCockpit}=await import("./src/cockpit.js");
+ // Modules live in ./src/ in this project, but folder uploads (e.g. from an
+ // iPad to GitHub) get flattened, so also accept them next to index.html.
+ let base="./src/",aircraftModule;
+ try{
+  aircraftModule=await import("./src/aircraft.js");
+ }catch(srcError){
+  try{
+   aircraftModule=await import("./aircraft.js");base="./";
+  }catch(flatError){
+   throw srcError;
+  }
+ }
+ const {createAircraft,AIRCRAFT_INFO}=aircraftModule;
+ const {buildCockpit}=await import(base+"cockpit.js");
  clearTimeout(window.startupTimer);
  initialize(T,RoomEnvironment,createAircraft,AIRCRAFT_INFO,buildCockpit);
 }catch(error){
